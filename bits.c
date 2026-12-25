@@ -1,141 +1,12 @@
 /* 
  * CS:APP Data Lab 
  * 
- * <Please put your name and userid here>
+ * He Junheng (24301170006)
  * 
  * bits.c - Source file with your solutions to the Lab.
  *          This is the file you will hand in to your instructor.
- *
- * WARNING: Do not include the <stdio.h> header; it confuses the dlc
- * compiler. You can still use printf for debugging without including
- * <stdio.h>, although you might get a compiler warning. In general,
- * it's not good practice to ignore compiler warnings, but in this
- * case it's OK.  
  */
 
-#if 0
-/*
- * Instructions to Students:
- *
- * STEP 1: Read the following instructions carefully.
- */
-
-You will provide your solution to the Data Lab by
-editing the collection of functions in this source file.
-
-INTEGER CODING RULES:
-
-  Replace the "return" statement in each function with one
-  or more lines of C code that implements the function. Your code 
-  must conform to the following style:
- 
-  int Funct(arg1, arg2, ...) {
-      /* brief description of how your implementation works */
-      int var1 = Expr1;
-      ...
-      int varM = ExprM;
-
-      varJ = ExprJ;
-      ...
-      varN = ExprN;
-      return ExprR;
-  }
-
-  Each "Expr" is an expression using ONLY the following:
-  1. Integer constants 0 through 255 (0xFF), inclusive. You are
-      not allowed to use big constants such as 0xffffffff.
-  2. Function arguments and local variables (no global variables).
-  3. Unary integer operations ! ~
-  4. Binary integer operations & ^ | + << >>
-    
-  Some of the problems restrict the set of allowed operators even further.
-  Each "Expr" may consist of multiple operators. You are not restricted to
-  one operator per line.
-
-  You are expressly forbidden to:
-  1. Use any control constructs such as if, do, while, for, switch, etc.
-  2. Define or use any macros.
-  3. Define any additional functions in this file.
-  4. Call any functions.
-  5. Use any other operations, such as &&, ||, -, or ?:
-  6. Use any form of casting.
-  7. Use any data type other than int.  This implies that you
-     cannot use arrays, structs, or unions.
-
- 
-  You may assume that your machine:
-  1. Uses 2s complement, 32-bit representations of integers.
-  2. Performs right shifts arithmetically.
-  3. Has unpredictable behavior when shifting if the shift amount
-     is less than 0 or greater than 31.
-  4. Interprets integer expressions using the Data Lab 32-bit bit-vector
-     model: results outside the signed range retain their low 32 bits.
-
-
-EXAMPLES OF ACCEPTABLE CODING STYLE:
-  /*
-   * pow2plus1 - returns 2^x + 1, where 0 <= x <= 31
-   */
-  int pow2plus1(int x) {
-     /* exploit ability of shifts to compute powers of 2 */
-     return (1 << x) + 1;
-  }
-
-  /*
-   * pow2plus4 - returns 2^x + 4, where 0 <= x <= 31
-   */
-  int pow2plus4(int x) {
-     /* exploit ability of shifts to compute powers of 2 */
-     int result = (1 << x);
-     result += 4;
-     return result;
-  }
-
-FLOATING POINT CODING RULES
-
-For the problems that require you to implement floating-point operations,
-the coding rules are less strict.  You are allowed to use looping and
-conditional control.  You are allowed to use both ints and unsigneds.
-You can use arbitrary integer and unsigned constants. You can use any arithmetic,
-logical, or comparison operations on int or unsigned data.
-
-You are expressly forbidden to:
-  1. Define or use any macros.
-  2. Define any additional functions in this file.
-  3. Call any functions.
-  4. Use any form of casting.
-  5. Use any data type other than int or unsigned.  This means that you
-     cannot use arrays, structs, or unions.
-  6. Use any floating point data types, operations, or constants.
-
-
-NOTES:
-  1. Use the dlc (data lab checker) compiler (described in the handout) to 
-     check the legality of your solutions.
-  2. Each function has a maximum number of operations (integer, logical,
-     or comparison) that you are allowed to use for your implementation
-     of the function.  The max operator count is checked by dlc.
-     Note that assignment ('=') is not counted; you may use as many of
-     these as you want without penalty.
-  3. Use the btest test harness to check your functions for correctness.
-  4. Use the BDD checker to formally verify your functions
-  5. The maximum number of ops for each function is given in the
-     header comment for each function. If there are any inconsistencies 
-     between the maximum ops in the writeup and in this file, consider
-     this file the authoritative source.
-
-/*
- * STEP 2: Modify the following functions according the coding rules.
- * 
- *   IMPORTANT. TO AVOID GRADING SURPRISES:
- *   1. Use the dlc compiler to check that your solutions conform
- *      to the coding rules.
- *   2. Use the BDD checker to formally verify that your solutions produce 
- *      the correct answers.
- */
-
-
-#endif
 #include "bits.h"
 
 // P1
@@ -146,7 +17,7 @@ NOTES:
  *   Rating: 1
  */
 int signMask(void) {
-  return 1;
+  return 1 << 31;
 }
 
 // P2
@@ -158,7 +29,7 @@ int signMask(void) {
  *   Rating: 2
  */
 int bitXor(int x, int y) {
-	return 2;
+  return ~(~x & ~y) & ~(x & y);
 }
 
 // P3
@@ -170,7 +41,8 @@ int bitXor(int x, int y) {
  *   Rating: 3
  */
 int negativePart(int x){
-  return 3;
+  int mask = x >> 31;
+  return (~x + 1) & mask;
 }
 
 
@@ -185,7 +57,11 @@ int negativePart(int x){
  *   Rating: 4
  */
 int copyByteWithin(int x, int src, int dst) {
-  return 4;
+  int srcShift = src << 3;
+  int dstShift = dst << 3;
+  int byteVal = (x >> srcShift) & 0xFF;
+  int clearMask = ~(0xFF << dstShift);
+  return (x & clearMask) | (byteVal << dstShift);
 }
 
 // P5
@@ -198,7 +74,8 @@ int copyByteWithin(int x, int src, int dst) {
  *   Rating: 4
  */
 int logicalShift(int x, int n) {
-  return 5;
+  int mask = ~(((1 << 31) >> n) << 1);
+  return (x >> n) & mask;
 }
 
 // P6
@@ -210,7 +87,9 @@ int logicalShift(int x, int n) {
  *   Rating: 4
  */
 int swapNibblePairs(int x) {
-  return 6;
+  int m16 = 0x0F | (0x0F << 8);
+  int mask = m16 | (m16 << 16);
+  return ((x & mask) << 4) | ((x >> 4) & mask);
 }
 
 // P7
@@ -223,7 +102,8 @@ int swapNibblePairs(int x) {
  *   Rating: 4
  */
 int secondLowestZeroBit(int x) {
-  return 7;
+  int y = x | (x + 1);
+  return ~y & (y + 1);
 }
 
 // P8
@@ -236,7 +116,12 @@ int secondLowestZeroBit(int x) {
  *   Rating: 5
  */
 int oddParity(int x) {
-  return 8;
+  x = x ^ (x >> 16);
+  x = x ^ (x >> 8);
+  x = x ^ (x >> 4);
+  x = x ^ (x >> 2);
+  x = x ^ (x >> 1);
+  return (~x) & 1;
 }
 
 // P9
@@ -249,7 +134,11 @@ int oddParity(int x) {
  *   Rating: 5
  */
 int rotateRightBits(int x, int n) {
-  return 9;
+  int k = n & 31;
+  int mask = ~(((1 << 31) >> k) << 1);
+  int right = (x >> k) & mask;
+  int left = (x << (31 ^ k)) << 1;
+  return right | left;
 }
 
 // P10
@@ -264,7 +153,11 @@ int rotateRightBits(int x, int n) {
  *   Rating: 5
  */
 int roundEvenPow2(int x, int n) {
-  return 10;
+  int neg1 = ~0;
+  int half = 1 << (n + neg1);
+  int lsb = (x >> n) & 1;
+  int bias = half + neg1 + lsb;
+  return ((x + bias) >> n) << n;
 }
 
 // P11
@@ -280,7 +173,12 @@ int roundEvenPow2(int x, int n) {
  *   Rating: 5
  */
 int midpointTowardFirst(int x, int y) {
-  return 11;
+  int xr = x ^ y;
+  int floorAvg = (x & y) + (xr >> 1);
+  int diffSign = xr >> 31;
+  int yMinusX = y + (~x) + 1;
+  int xGtY = ((diffSign & y) | ((~diffSign) & yMinusX)) >> 31;
+  return floorAvg + (xr & xGtY & 1);
 }
 
 
@@ -294,7 +192,19 @@ int midpointTowardFirst(int x, int y) {
  *   Rating: 7
  */
 int isBetweenEitherOrder(int x, int a, int b) {
-  return 12;
+  int negX = (~x) + 1;
+  int negA = (~a) + 1;
+  int negB = (~b) + 1;
+  int xa = x ^ a;
+  int xb = x ^ b;
+  int nxa = ~xa;
+  int nxb = ~xb;
+  int xLtA = (xa & x) | (nxa & (x + negA));
+  int xLtB = (xb & x) | (nxb & (x + negB));
+  int aLtX = (xa & a) | (nxa & (a + negX));
+  int bLtX = (xb & b) | (nxb & (b + negX));
+  int outside = ((xLtA & xLtB) | (aLtX & bLtX)) >> 31;
+  return !outside;
 }
 
 // P13
@@ -307,7 +217,13 @@ int isBetweenEitherOrder(int x, int a, int b) {
  *   Rating: 7
  */
 int mul5Sat(int x) {
-  return 13;
+  int x2 = x + x;
+  int x4 = x2 + x2;
+  int x5 = x4 + x;
+  int ov = ((x ^ x2) | (x ^ x4) | (x ^ x5)) >> 31;
+  int s = x >> 31;
+  int sat = (1 << 31) ^ (~s);
+  return (ov & sat) | ((~ov) & x5);
 }
 
 // P14
@@ -320,7 +236,18 @@ int mul5Sat(int x) {
  *   Rating: 7
  */
 int classifyAdd3(int x, int y, int z) {
-  return 14;
+  int xy = x + y;
+  int s = xy + z;
+  int nx = ~x;
+  int ny = ~y;
+  int nxy = ~xy;
+  int nz = ~z;
+  int ns = ~s;
+  int p1 = ((nx & ny & xy) >> 31) & 1;
+  int p2 = ((nxy & nz & s) >> 31) & 1;
+  int n1 = (x & y & nxy) >> 31;
+  int n2 = (xy & z & ns) >> 31;
+  return p1 + p2 + n1 + n2;
 }
 
 // P15
@@ -337,7 +264,47 @@ int classifyAdd3(int x, int y, int z) {
  *   Rating: 7
  */
 unsigned floatScaleThreeHalves(unsigned uf) {
-  return 15;
+  unsigned sign = uf & 0x80000000u;
+  unsigned exp = (uf >> 23) & 0xFFu;
+  unsigned frac = uf & 0x7FFFFFu;
+  unsigned m;
+  unsigned m3;
+  unsigned res;
+  unsigned rem;
+
+  if (exp == 0xFFu) {
+    return uf;
+  }
+  if (exp == 0u) {
+    res = frac + (frac >> 1);
+    if ((frac & 1u) && (res & 1u)) {
+      res = res + 1u;
+    }
+    return sign | res;
+  }
+  m = 0x800000u | frac;
+  m3 = m + m + m;
+  if (m3 < 0x2000000u) {
+    res = m3 >> 1;
+    if ((m3 & 1u) && (res & 1u)) {
+      res = res + 1u;
+    }
+    if (res == 0x1000000u) {
+      res = res >> 1;
+      exp = exp + 1u;
+    }
+  } else {
+    res = m3 >> 2;
+    rem = m3 & 3u;
+    if (rem > 2u || (rem == 2u && (res & 1u))) {
+      res = res + 1u;
+    }
+    exp = exp + 1u;
+  }
+  if (exp >= 0xFFu) {
+    return sign | 0x7F800000u;
+  }
+  return sign | (exp << 23) | (res & 0x7FFFFFu);
 }
 
 // P16
@@ -353,7 +320,38 @@ unsigned floatScaleThreeHalves(unsigned uf) {
  *   Rating: 10
  */
 unsigned floatRoundEven(unsigned uf) {
-  return 16;
+  unsigned sign = uf & 0x80000000u;
+  unsigned exp = (uf >> 23) & 0xFFu;
+  unsigned frac = uf & 0x7FFFFFu;
+  unsigned shift;
+  unsigned mask;
+  unsigned half;
+  unsigned rem;
+  unsigned lsb;
+  unsigned res;
+
+  if (exp >= 150u) {
+    return uf;
+  }
+  if (exp < 126u) {
+    return sign;
+  }
+  if (exp == 126u) {
+    if (frac == 0u) {
+      return sign;
+    }
+    return sign | 0x3F800000u;
+  }
+  shift = 150u - exp;
+  mask = (1u << shift) - 1u;
+  half = 1u << (shift - 1u);
+  rem = uf & mask;
+  lsb = (uf >> shift) & 1u;
+  res = uf & (~mask);
+  if (rem > half || (rem == half && lsb)) {
+    res = res + (1u << shift);
+  }
+  return res;
 }
 
 // P17
@@ -367,7 +365,31 @@ unsigned floatRoundEven(unsigned uf) {
  *   Rating: 10
  */
 unsigned float_i2f(int x) {
-  return 17;
+  unsigned sign;
+  unsigned ax;
+  unsigned exp;
+  unsigned rem;
+  unsigned res;
+
+  if (!x) {
+    return 0u;
+  }
+  sign = x & 0x80000000u;
+  if (sign) {
+    x = -x;
+  }
+  ax = x;
+  exp = 158u;
+  while (!(ax & 0x80000000u)) {
+    ax = ax << 1;
+    exp = exp - 1u;
+  }
+  rem = ax & 0xFFu;
+  res = sign + (exp << 23) + ((ax >> 8) & 0x7FFFFFu);
+  if (rem > 0x80u || (rem == 0x80u && (res & 1u))) {
+    res = res + 1u;
+  }
+  return res;
 }
 
 
@@ -381,7 +403,18 @@ unsigned float_i2f(int x) {
  *   Rating: 10
  */
 int bitCount(int x) {
-  return 18;
+  int m1 = 0x55 | (0x55 << 8);
+  int m2 = 0x33 | (0x33 << 8);
+  int m4 = 0x0F | (0x0F << 8);
+  m1 = m1 | (m1 << 16);
+  m2 = m2 | (m2 << 16);
+  m4 = m4 | (m4 << 16);
+  x = (x & m1) + ((x >> 1) & m1);
+  x = (x & m2) + ((x >> 2) & m2);
+  x = (x + (x >> 4)) & m4;
+  x = x + (x >> 8);
+  x = x + (x >> 16);
+  return x & 0x3F;
 }
 
 // P19
@@ -395,5 +428,15 @@ int bitCount(int x) {
  */
 int bitReverse(int x)
 {
-  return 19;
+  int m16 = 0xFF | (0xFF << 8);
+  int m8 = 0xFF | (0xFF << 16);
+  int m4 = m8 ^ (m8 << 4);
+  int m2 = m4 ^ (m4 << 2);
+  int m1 = m2 ^ (m2 << 1);
+  x = (x << 16) | ((x >> 16) & m16);
+  x = ((x & m8) << 8) | ((x >> 8) & m8);
+  x = ((x & m4) << 4) | ((x >> 4) & m4);
+  x = ((x & m2) << 2) | ((x >> 2) & m2);
+  x = ((x & m1) << 1) | ((x >> 1) & m1);
+  return x;
 }
